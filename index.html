@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🛠️ AI Indie Hacker 工具栈计算器</title>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --card: #161616;
+    --border: #2a2a2a;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --text: #e5e5e5;
+    --muted: #6b7280;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #7c3aed, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .header p { color: var(--muted); font-size: 0.95rem; }
+  .container { max-width: 860px; margin: 0 auto; }
+
+  /* Step Cards */
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .step-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .step-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  /* Business Type */
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+  }
+  .option-btn {
+    background: #1e1e1e;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    color: var(--text);
+    font-size: 0.9rem;
+  }
+  .option-btn:hover { border-color: var(--accent); background: #1a1025; }
+  .option-btn.selected { border-color: var(--accent); background: #1a1025; }
+  .option-btn .icon { font-size: 1.6rem; display: block; margin-bottom: 4px; }
+
+  /* Range / Select */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media(max-width: 520px){ .form-row { grid-template-columns: 1fr; } }
+  .form-group label {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .form-group select, .form-group input[type=range] {
+    width: 100%;
+    background: #1e1e1e;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    appearance: none;
+  }
+  .range-val { color: var(--accent2); font-weight: 700; font-size: 0.85rem; }
+
+  /* Feature checkboxes */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+  }
+  .feature-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #1e1e1e;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.88rem;
+  }
+  .feature-check:hover { border-color: var(--accent2); }
+  .feature-check.checked { border-color: var(--accent2); background: #0a1e25; }
+  .feature-check input { display: none; }
+  .check-box {
+    width: 16px; height: 16px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .feature-check.checked .check-box {
+    background: var(--accent2); border-color: var(--accent2);
+    color: #000; font-size: 10px;
+  }
+
+  /* CTA */
+  .calc-btn {
+    width: 100%;
+    background: linear-gradient(90deg, #7c3aed, #06b6d4);
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    margin-top: 8px;
+  }
+  .calc-btn:hover { opacity: 0.9; }
+
+  /* Result */
+  #result { display: none; }
+  .result-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .result-header h2 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .cost-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #7c3aed22, #06b6d422);
+    border: 1px solid var(--accent);
+    border-radius: 100px;
+    padding: 6px 20px;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--accent2);
+    margin: 12px 0;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .tool-card {
+    background: #1e1e1e;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+  }
+  .tool-card.free { border-color: #10b98133; }
+  .tool-card.low  { border-color: #06b6d433; }
+  .tool-card.mid  { border-color: #f59e0b33; }
+  .tool-category {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .tool-name {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .tool-price {
+    font-size: 0.82rem;
+    margin-bottom: 6px;
+  }
+  .tool-price .price { color: var(--green); font-weight: 700; }
+  .tool-price .price.paid { color: var(--yellow); }
+  .tool-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+  .tool-why {
+    margin-top: 8px;
+    background: #0f0f0f;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    color: #a78bfa;
+    line-height: 1.5;
+  }
+  .badge-free {
+    position: absolute; top: 10px; right: 10px;
+    background: #10b98120; color: var(--green);
+    font-size: 0.65rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 100px;
+    border: 1px solid #10b98140;
+  }
+  .badge-paid {
+    position: absolute; top: 10px; right: 10px;
+    background: #f59e0b15; color: var(--yellow);
+    font-size: 0.65rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 100px;
+    border: 1px solid #f59e0b30;
+  }
+
+  .summary-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .label { color: var(--muted); }
+  .summary-row .val { font-weight: 700; }
+  .summary-row .val.green { color: var(--green); }
+  .summary-row .val.yellow { color: var(--yellow); }
+
+  .section-title {
+    font-size: 0.9rem; font-weight: 700;
+    color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.06em; margin: 20px 0 12px;
+  }
+
+  .tip-box {
+    background: #7c3aed15;
+    border: 1px solid #7c3aed40;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 0.85rem;
+    color: #c4b5fd;
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  .tip-box strong { color: white; }
+
+  .reset-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-top: 12px;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { border-color: var(--accent); color: var(--text); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🛠️ AI 工具栈计算器</h1>
+    <p>输入你的业务需求，自动推荐最优低成本工具组合</p>
+  </div>
+
+  <!-- Step 1: Business Type -->
+  <div class="step-card">
+    <div class="step-label">Step 1</div>
+    <div class="step-title">你在做什么类型的业务？</div>
+    <div class="option-grid">
+      <div class="option-btn" data-type="saas" onclick="select('type',this)">
+        <span class="icon">🚀</span>SaaS 产品
+      </div>
+      <div class="option-btn" data-type="content" onclick="select('type',this)">
+        <span class="icon">✍️</span>内容创作
+      </div>
+      <div class="option-btn" data-type="ecom" onclick="select('type',this)">
+        <span class="icon">🛒</span>电商/卖货
+      </div>
+      <div class="option-btn" data-type="service" onclick="select('type',this)">
+        <span class="icon">💼</span>服务/外包
+      </div>
+      <div class="option-btn" data-type="data" onclick="select('type',this)">
+        <span class="icon">📊</span>数据/分析
+      </div>
+      <div class="option-btn" data-type="agent" onclick="select('type',this)">
+        <span class="icon">🤖</span>AI Agent
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: Scale & Budget -->
+  <div class="step-card">
+    <div class="step-label">Step 2</div>
+    <div class="step-title">规模与预算</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>月活用户数目标</label>
+        <select id="scale">
+          <option value="solo">个人试验（&lt;100用户）</option>
+          <option value="small">小规模（100-1K）</option>
+          <option value="medium" selected>中等（1K-10K）</option>
+          <option value="growth">成长期（10K-100K）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>月工具预算上限：<span class="range-val" id="budget-display">$50</span></label>
+        <input type="range" id="budget" min="0" max="200" step="10" value="50"
+          oninput="document.getElementById('budget-display').textContent='$'+this.value">
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3: Features -->
+  <div class="step-card">
+    <div class="step-label">Step 3</div>
+    <div class="step-title">你需要哪些能力？</div>
+    <div class="feature-grid" id="feature-grid">
+      <!-- Dynamically generated based on business type -->
+      <div class="feature-check" data-feat="ai_writing" onclick="toggleFeat(this)">
+        <div class="check-box"></div>✍️ AI 写作/文案
+      </div>
+      <div class="feature-check" data-feat="code" onclick="toggleFeat(this)">
+        <div class="check-box"></div>💻 写代码/建站
+      </div>
+      <div class="feature-check" data-feat="db" onclick="toggleFeat(this)">
+        <div class="check-box"></div>🗄️ 数据库/存储
+      </div>
+      <div class="feature-check" data-feat="auth" onclick="toggleFeat(this)">
+        <div class="check-box"></div>🔐 用户认证
+      </div>
+      <div class="feature-check" data-feat="payment" onclick="toggleFeat(this)">
+        <div class="check-box"></div>💳 支付收款
+      </div>
+      <div class="feature-check" data-feat="email" onclick="toggleFeat(this)">
+        <div class="check-box"></div>📧 邮件营销
+      </div>
+      <div class="feature-check" data-feat="analytics" onclick="toggleFeat(this)">
+        <div class="check-box"></div>📈 数据分析
+      </div>
+      <div class="feature-check" data-feat="automation" onclick="toggleFeat(this)">
+        <div class="check-box"></div>⚡ 自动化工作流
+      </div>
+      <div class="feature-check" data-feat="image" onclick="toggleFeat(this)">
+        <div class="check-box"></div>🖼️ 图片/设计
+      </div>
+      <div class="feature-check" data-feat="llm" onclick="toggleFeat(this)">
+        <div class="check-box"></div>🧠 LLM API调用
+      </div>
+      <div class="feature-check" data-feat="search" onclick="toggleFeat(this)">
+        <div class="check-box"></div>🔍 搜索功能
+      </div>
+      <div class="feature-check" data-feat="deploy" onclick="toggleFeat(this)">
+        <div class="check-box"></div>🚀 部署托管
+      </div>
+    </div>
+  </div>
+
+  <button class="calc-btn" onclick="calculate()">⚡ 生成我的专属工具栈</button>
+
+  <!-- Result -->
+  <div id="result">
+    <div class="step-card" style="margin-top:24px;">
+      <div class="result-header">
+        <div class="step-label">你的专属工具栈</div>
+        <h2>🎯 推荐方案出来了！</h2>
+        <div class="cost-badge" id="total-cost">$0/月</div>
+        <div style="color:var(--muted);font-size:0.85rem;" id="cost-note"></div>
+      </div>
+
+      <div class="section-title">📋 工具清单</div>
+      <div class="tools-grid" id="tools-list"></div>
+
+      <div class="section-title">💰 成本汇总</div>
+      <div id="cost-summary"></div>
+
+      <div class="section-title">💡 省钱小贴士</div>
+      <div id="tips-area"></div>
+
+      <button class="reset-btn" onclick="reset()">🔄 重新选择</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const state = { type: '', features: new Set() };
+
+const TOOLS_DB = {
+  ai_writing: [
+    { name: 'ChatGPT Free', category: 'AI 写作', price: 0, tier: 'free', desc: 'GPT-4o免费版，够用于日常写作', why: '零成本启动，每天消息数够indie用' },
+    { name: 'Claude.ai Free', category: 'AI 写作', price: 0, tier: 'free', desc: '长文处理极强，免费版足够', why: '写长文档/分析比GPT强，且免费' },
+  ],
+  code: [
+    { name: 'Cursor Free', category: '代码编辑器', price: 0, tier: 'free', desc: 'AI 编程 IDE，500次/月免费', why: '最强AI编程工具，免费额度够验证MVP' },
+    { name: 'GitHub Pages', category: '静态托管', price: 0, tier: 'free', desc: '免费静态网站托管', why: '前端项目零成本部署' },
+  ],
+  db: [
+    { name: 'Supabase Free', category: '数据库', price: 0, tier: 'free', desc: 'PostgreSQL + Auth + 存储，免费2个项目', why: '功能最完整的免费后端，替代Firebase' },
+    { name: 'PlanetScale', category: '数据库', price: 0, tier: 'free', desc: 'MySQL serverless，免费层慷慨', why: 'Branching功能牛逼，indie必备' },
+  ],
+  auth: [
+    { name: 'Supabase Auth', category: '用户认证', price: 0, tier: 'free', desc: 'OAuth + 邮件登录，内含于Supabase免费层', why: '跟Supabase一起用，零额外成本' },
+    { name: 'Clerk Free', category: '用户认证', price: 0, tier: 'free', desc: '1万MAU内免费，UI好看', why: '5分钟接入，比自己写Auth省几天' },
+  ],
+  payment: [
+    { name: 'Stripe', category: '支付', price: 0, tier: 'free', desc: '按成功收款收2.9%+$0.3，无月费', why: '只有收到钱才付费，indie首选' },
+    { name: 'Lemon Squeezy', category: '支付+Tax', price: 0, tier: 'free', desc: '自动处理全球税务，Merchant of Record', why: '全球销售必选，处理VAT让你省大麻烦' },
+  ],
+  email: [
+    { name: 'Resend', category: '邮件服务', price: 0, tier: 'free', desc: '每月3000封免费，API极简', why: '最适合开发者的邮件API' },
+    { name: 'Loops', category: '邮件营销', price: 0, tier: 'free', desc: '1000联系人内免费，专为SaaS设计', why: '比Mailchimp更适合SaaS的触发式邮件' },
+  ],
+  analytics: [
+    { name: 'Plausible OSS', category: '分析', price: 0, tier: 'free', desc: '开源自部署，轻量无cookie', why: '自部署完全免费，数据归自己' },
+    { name: 'Umami', category: '分析', price: 0, tier: 'free', desc: 'GA替代品，Vercel一键部署', why: '30分钟搞定，永久免费' },
+  ],
+  automation: [
+    { name: 'n8n (self-hosted)', category: '自动化', price: 0, tier: 'free', desc: '开源工作流，Docker部署', why: 'Zapier替代品，功能更强，自部署免费' },
+    { name: 'Make Free', category: '自动化', price: 0, tier: 'free', desc: '1000 ops/月免费', why: '轻量自动化够用，不用自己搭服务器' },
+  ],
+  image: [
+    { name: 'DALL·E 3 (在ChatGPT内)', category: '图片生成', price: 0, tier: 'free', desc: 'ChatGPT Plus内含', why: '已有ChatGPT就不用额外付费' },
+    { name: 'Canva Free', category: '设计', price: 0, tier: 'free', desc: '免费层功能丰富，模板海量', why: '社媒配图直接用，不用招设计师' },
+  ],
+  llm: [
+    { name: 'OpenRouter', category: 'LLM API', price: 0, tier: 'free', desc: '统一API访问50+模型，部分模型免费', why: '一个key调所有模型，有免费额度' },
+    { name: 'Groq', category: 'LLM API', price: 0, tier: 'free', desc: 'Llama/Mixtral，每天免费额度', why: '速度极快，免费额度够原型用' },
+  ],
+  search: [
+    { name: 'Meilisearch (OSS)', category: '搜索', price: 0, tier: 'free', desc: '开源全文搜索，极快', why: '自部署完全免费，比Algolia省$100/月' },
+    { name: 'Typesense OSS', category: '搜索', price: 0, tier: 'free', desc: '开源，支持错别字容错', why: '中文搜索效果好，indie最爱' },
+  ],
+  deploy: [
+    { name: 'Vercel Free', category: '部署', price: 0, tier: 'free', desc: '前端/全栈部署，Hobby免费', why: '最省心的前端部署，秒部署秒上线' },
+    { name: 'Fly.io', category: '部署', price: 5, tier: 'low', desc: '后端容器，小机器$5/月起', why: '比Heroku便宜，比AWS简单很多' },
+  ],
+};
+
+const SCALE_TIPS = {
+  solo: '🌱 个人阶段：全免费工具栈完全够用，月成本可以做到$0。先验证再付钱！',
+  small: '📈 小规模：免费层足以支撑，建议在付费前先用免费额度跑通PMF。',
+  medium: '🚀 中等规模：免费层开始受限，选择性升级1-2个核心工具，其他继续免费。',
+  growth: '💰 成长期：考虑在数据库和部署上投资，但AI写作/设计仍可保持低成本。',
+};
+
+function select(group, el) {
+  document.querySelectorAll(`.option-btn[data-type]`).forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  state.type = el.dataset.type;
+}
+
+function toggleFeat(el) {
+  const feat = el.dataset.feat;
+  el.classList.toggle('checked');
+  el.querySelector('.check-box').textContent = el.classList.contains('checked') ? '✓' : '';
+  if (el.classList.contains('checked')) state.features.add(feat);
+  else state.features.delete(feat);
+}
+
+function calculate() {
+  const features = Array.from(state.features);
+  if (features.length === 0) {
+    alert('请至少选择一个功能需求！');
+    return;
+  }
+
+  const budget = parseInt(document.getElementById('budget').value);
+  const scale = document.getElementById('scale').value;
+
+  let allTools = [];
+  let totalCost = 0;
+
+  features.forEach(feat => {
+    const tools = TOOLS_DB[feat] || [];
+    if (tools.length > 0) {
+      // Pick best tool based on budget
+      let chosen = tools[0];
+      if (budget > 50 && tools[1]) chosen = tools[1];
+      allTools.push({ feat, tool: chosen });
+      totalCost += chosen.price;
+    }
+  });
+
+  // Deduplicate (Supabase covers db + auth)
+  const seen = new Set();
+  const deduped = allTools.filter(t => {
+    if (seen.has(t.tool.name)) return false;
+    seen.add(t.tool.name);
+    return true;
+  });
+
+  // Render
+  document.getElementById('total-cost').textContent = `$${totalCost}/月`;
+  document.getElementById('cost-note').textContent = totalCost === 0
+    ? '🎉 恭喜！这套工具栈完全免费！'
+    : `💡 仅需$${totalCost}/月即可运转你的业务`;
+
+  const toolsEl = document.getElementById('tools-list');
+  toolsEl.innerHTML = deduped.map(({ tool }) => `
+    <div class="tool-card ${tool.price === 0 ? 'free' : tool.price < 20 ? 'low' : 'mid'}">
+      <div class="${tool.price === 0 ? 'badge-free' : 'badge-paid'}">${tool.price === 0 ? '免费' : '$'+tool.price+'/月'}</div>
+      <div class="tool-category">${tool.category}</div>
+      <div class="tool-name">${tool.name}</div>
+      <div class="tool-price"><span class="price ${tool.price > 0 ? 'paid' : ''}">${tool.price === 0 ? '¥0/月' : '$'+tool.price+'/月'}</span></div>
+      <div class="tool-desc">${tool.desc}</div>
+      <div class="tool-why">💡 为什么选它：${tool.why}</div>
+    </div>
+  `).join('');
+
+  // Cost summary
+  const freeCnt = deduped.filter(t => t.tool.price === 0).length;
+  const paidCnt = deduped.length - freeCnt;
+  document.getElementById('cost-summary').innerHTML = `
+    <div class="summary-row"><span class="label">免费工具</span><span class="val green">${freeCnt} 个</span></div>
+    <div class="summary-row"><span class="label">付费工具</span><span class="val yellow">${paidCnt} 个</span></div>
+    <div class="summary-row"><span class="label">月总成本</span><span class="val ${totalCost === 0 ? 'green' : 'yellow'}">$${totalCost}</span></div>
+    <div class="summary-row"><span class="label">年总成本</span><span class="val ${totalCost === 0 ? 'green' : 'yellow'}">$${totalCost * 12}</span></div>
+    <div class="summary-row"><span class="label">与传统SaaS栈对比节省</span><span class="val green">$${Math.max(0, (features.length * 30 - totalCost))}/月</span></div>
+  `;
+
+  // Tips
+  const tipEl = document.getElementById('tips-area');
+  tipEl.innerHTML = `<div class="tip-box">${SCALE_TIPS[scale]}</div>`;
+  if (features.includes('db') && features.includes('auth')) {
+    tipEl.innerHTML += `<div class="tip-box"><strong>🔥 最佳组合：</strong> Supabase 一个工具同时搞定数据库+认证+存储，省去多个付费工具。</div>`;
+  }
+  if (totalCost === 0) {
+    tipEl.innerHTML += `<div class="tip-box"><strong>🏆 零成本启动！</strong> 用这套免费工具栈验证你的想法，有了收入再考虑升级。先跑起来最重要。</div>`;
+  }
+  tipEl.innerHTML += `<div class="tip-box"><strong>💡 Indie Hacker 铁律：先免费层验证PMF，月收入超过工具成本10倍再升级。不要在赚钱前付钱。</strong></div>`;
+
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+}
+
+function reset() {
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.feature-check').forEach(b => {
+    b.classList.remove('checked');
+    b.querySelector('.check-box').textContent = '';
+  });
+  state.type = '';
+  state.features.clear();
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('budget').value = 50;
+  document.getElementById('budget-display').textContent = '$50';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
